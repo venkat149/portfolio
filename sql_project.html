@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Data Cleaning Project | P.Venkateswara Rao</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Poppins:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .project-page {
+            padding-top: 150px;
+            padding-bottom: 100px;
+        }
+        .project-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        .project-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .content-card {
+            padding: 40px;
+            margin-bottom: 40px;
+            text-align: left;
+        }
+        .content-card h3 {
+            color: var(--neon-cyan);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        .content-card p {
+            color: #ccc;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        .code-block {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            font-family: 'Fira Code', monospace;
+            color: #e5c07b;
+            overflow-x: auto;
+            margin: 20px 0;
+            line-height: 1.5;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .data-table th, .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .data-table th {
+            color: var(--neon-cyan);
+            font-weight: 600;
+        }
+        .data-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            color: #fff;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        .back-btn:hover {
+            color: var(--neon-magenta);
+            transform: translateX(-5px);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <nav class="navbar scrolled">
+        <div class="logo"><span class="neon-text">Venkat</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html#projects">Back to Portfolio</a></li>
+        </ul>
+    </nav>
+
+    <section class="section project-page">
+        <div class="project-content">
+            <a href="index.html#projects" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Projects</a>
+            
+            <div class="project-header">
+                <h1 class="title">E-Commerce Data <br><span class="neon-text">Cleaning & Analysis</span></h1>
+                <div class="tags" style="justify-content: center; margin-top: 20px;">
+                    <span>SQL</span>
+                    <span>SQLite</span>
+                    <span>Python</span>
+                    <span>Data Cleaning</span>
+                </div>
+            </div>
+
+            <div class="glass-card content-card">
+                <h3><i class="fas fa-database"></i> The Challenge</h3>
+                <p>Real-world data is rarely perfect. For this project, I was provided with an `ecommerce_dirty_data.csv` file containing simulated e-commerce orders filled with common data entry issues, such as:</p>
+                <ul>
+                    <li style="color: #ccc; margin-left: 20px;">Duplicate rows with the exact same order details but logged on different dates</li>
+                    <li style="color: #ccc; margin-left: 20px;">Inconsistent capitalizations and spellings (e.g., 'Bang' vs 'Bangalore', 'Credit card' vs 'Credit Card')</li>
+                    <li style="color: #ccc; margin-left: 20px;">Missing values (NULL fields) in critical columns like price and quantity</li>
+                </ul>
+                <p style="margin-top: 15px;">The goal was to establish an automated pipeline to ingest this CSV into a SQL Database and use SQL queries to completely clean, standardize, and extract analytical insights from the raw data.</p>
+            </div>
+
+            <div class="glass-card content-card">
+                <h3><i class="fas fa-code"></i> Python Data Ingestion</h3>
+                <p>I wrote a Python script utilizing the built-in <code>csv</code> and <code>sqlite3</code> libraries to programmatically read the raw dirty CSV, instantiate a local relational database (<code>ecommerce.db</code>), define the schema, and cleanly insert all rows into a staging table called <code>raw_orders</code>. This allowed SQL manipulations to be executed on top of the imported data.</p>
+            </div>
+
+            <div class="glass-card content-card">
+                <h3><i class="fas fa-filter"></i> Data Cleaning in SQL</h3>
+                <p>With the data residing in the <code>raw_orders</code> table, I built a secondary polished table named <code>cleaned_orders</code> using advanced SQL concepts.</p>
+                <div class="code-block">
+-- Filtering Duplicate Orders utilizing CTEs and Window Functions
+WITH CTE_Duplicates AS (
+    SELECT *, ROW_NUMBER() OVER(
+        PARTITION BY order_id, firstname, lastname, email, product 
+        ORDER BY order_date DESC
+    ) as row_num
+    FROM raw_orders
+)
+SELECT * FROM CTE_Duplicates WHERE row_num = 1;
+                </div>
+                <p>I also utilized robust <code>CASE</code> statements to standardize categorical text across multiple columns, ensuring "Hyd" was accurately mapped to "Hyderabad", and unified payment nomenclatures.</p>
+            </div>
+
+            <div class="glass-card content-card">
+                <h3><i class="fas fa-chart-line"></i> Analytical Insights</h3>
+                <p>Finally, with pristine data available in the <code>cleaned_orders</code> table, I ran aggregation queries to draw statistical business insights.</p>
+                
+                <h4 style="color: #fff; margin: 20px 0 10px;">Highest Revenue Product Categories</h4>
+                <p>Aggregating successfully delivered orders revealed exactly which product lines drove the most volume.</p>
+                <table class="data-table">
+                    <tr><th>Product</th><th>Total Revenue (INR)</th><th>Successful Deliveries</th></tr>
+                    <tr><td>Camera</td><td>₹ 524,500</td><td>10</td></tr>
+                    <tr><td>Tablet</td><td>₹ 280,000</td><td>6</td></tr>
+                    <tr><td>Keyboard</td><td>₹ 190,000</td><td>7</td></tr>
+                    <tr><td>Laptop</td><td>₹ 93,000</td><td>6</td></tr>
+                </table>
+
+                <h4 style="color: #fff; margin: 20px 0 10px;">Payment Method Popularity</h4>
+                <p>Querying the payments column highlighted customer checkout preferences.</p>
+                <table class="data-table">
+                    <tr><th>Payment Method</th><th>Order Count</th></tr>
+                    <tr><td>Cash on Delivery (COD)</td><td>49</td></tr>
+                    <tr><td>NetBanking</td><td>45</td></tr>
+                    <tr><td>Credit Card</td><td>37</td></tr>
+                    <tr><td>UPI</td><td>36</td></tr>
+                </table>
+            </div>
+            
+            <div style="text-align: center; margin-top: 50px;">
+                <a href="index.html#projects" class="btn primary-btn">Return to Portfolio</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 P.Venkateswara Rao. Built with <i class="fas fa-heart neon-text"></i></p>
+    </footer>
+</body>
+</html>
